@@ -1,0 +1,36 @@
+name: Python Lab Validation
+
+on:
+  push:
+    paths:
+      - "**/*.py"
+      - "**/*.sh"
+      - ".github/workflows/python-validation.yml"
+  pull_request:
+    paths:
+      - "**/*.py"
+      - "**/*.sh"
+      - ".github/workflows/python-validation.yml"
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Compile Python files
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          files = sorted(Path(".").rglob("*.py"))
+          for path in files:
+              compile(path.read_text(encoding="utf-8"), str(path), "exec")
+          print(f"Syntax OK: {len(files)} Python files")
+          PY
+      - name: Validate shell scripts
+        run: |
+          find . -name "*.sh" -print0 | xargs -0 -r -n1 bash -n
